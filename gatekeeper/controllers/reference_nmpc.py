@@ -461,10 +461,16 @@ class ReferenceNMPC:
             )
             jax.block_until_ready(rollout.final_state)
 
-            if not self.terminal_set.contains(
+            path_clearances = np.asarray(
+                self.environment.minimum_clearance(rollout.dense_states[..., :3])
+            )
+            path_collision = bool(np.any(path_clearances < 0.0))
+            terminal_valid = self.terminal_set.contains(
                 rollout.final_state,
                 references.terminal_center,
-            ):
+            )
+
+            if path_collision or not terminal_valid:
                 accelerations = np.zeros_like(accelerations)
                 references, rollout = self._materialize_jit(
                     jnp.asarray(accelerations),
@@ -478,7 +484,7 @@ class ReferenceNMPC:
                     goal_jax,
                 )
                 objective = float(value)
-                solver_message += "; used zero-acceleration terminal fallback"
+                solver_message += "; used zero-acceleration fallback"
         except Exception:
             return None
 

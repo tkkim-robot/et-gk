@@ -165,9 +165,19 @@ class CuboidObstacleField3D:
 
         offsets = jnp.abs(position[..., None, :] - self.centers) - self.half_sizes
 
-        outside_distance = jnp.linalg.norm(
-            jnp.maximum(offsets, 0.0),
-            axis=-1,
+        outside = jnp.maximum(offsets, 0.0)
+        outside_squared = jnp.sum(outside**2, axis=-1)
+
+        safe_squared = jnp.where(
+            outside_squared > 0.0,
+            outside_squared,
+            1.0,
+        )
+
+        outside_distance = jnp.where(
+            outside_squared > 0.0,
+            jnp.sqrt(safe_squared),
+            0.0,
         )
         inside_distance = jnp.minimum(
             jnp.max(offsets, axis=-1),

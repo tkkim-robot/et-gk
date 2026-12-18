@@ -16,9 +16,6 @@ commits it only when the complete trajectory is safe. ET-GK avoids repeating the
 full switching-time search while the previously certified trajectory still has enough  
 time remaining.
 
-The [paper website](docs/index.html) contains the method overview, simulation recordings,   
-comparison plots, and the reported randomized-trial results.
-
 ## Run the code
 
 ### Requirements

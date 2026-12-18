@@ -6,10 +6,15 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 import time
 
+import jax
 import jax.numpy as jnp
 from jax import Array
 
-from gatekeeper.models.vtol_closed_loop import CONTROL_DT, ReferenceSequence, Rollout
+from gatekeeper.models.vtol_closed_loop import (
+    CONTROL_DT,
+    ReferenceSequence,
+    rollout_reference_sequence,
+)
 from gatekeeper.tt_gatekeeper import TTGatekeeper
 from gatekeeper.types import CandidateTrajectory, CommittedPlan, GatekeeperDecision
 from gatekeeper.validation import ValidationResult, validate_trajectory
@@ -46,15 +51,6 @@ def _trim_references(
     )
 
 
-def _trim_rollout(rollout: Rollout, elapsed_steps: int) -> Rollout:
-    return Rollout(
-        final_state=rollout.final_state,
-        control_states=rollout.control_states[elapsed_steps:],
-        dense_states=rollout.dense_states[elapsed_steps:],
-        commands=rollout.commands[elapsed_steps:],
-    )
-
-
 class AsyncGatekeeper:
     """Run gatekeeper searches without stopping aircraft execution."""
 
@@ -66,6 +62,13 @@ class AsyncGatekeeper:
             gatekeeper.environment,
             gatekeeper.terminal_set,
             gatekeeper.config,
+        )
+        self._rollout = jax.jit(
+            lambda current_state, remaining_references: rollout_reference_sequence(
+                current_state,
+                gatekeeper.model,
+                remaining_references,
+            )
         )
 
         self.executor = ThreadPoolExecutor(
@@ -165,7 +168,8 @@ class AsyncGatekeeper:
             )
 
         validation_started = time.perf_counter()
-        rollout = _trim_rollout(candidate.rollout, elapsed_steps)
+        rollout = self._rollout(state, references)
+        jax.block_until_ready(rollout.final_state)
 
         validation = validate_trajectory(
             state,

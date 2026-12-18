@@ -96,8 +96,8 @@ GOAL_SPEED_TOLERANCE = 8.0
 
 # False: native MuJoCo window.
 # True: Matplotlib window plus saved MuJoCo video.
-RECORD = True
-VIDEO_FPS = 6
+RECORD = False
+VIDEO_FPS = 10
 VIDEO_PATH = Path(f"recorded/ {GATEKEEPER_MODE} vtol_gk.mp4")
 
 if RECORD:

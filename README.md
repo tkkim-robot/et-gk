@@ -28,7 +28,7 @@ time remaining.
 Clone the repository and install the locked environment:
 
 ```bash
-git clone https://github.com/admenon1/et-gk-vtol.git
+git clone https://github.com/tkkim-robot/et-gk.git
 cd et-gk-vtol
 uv sync --python 3.12 --locked --extra examples
 ```
@@ -40,7 +40,7 @@ longer than later runs.
 To use pip instead of uv:
 
 ```bash
-git clone https://github.com/admenon1/et-gk-vtol.git
+git clone https://github.com/tkkim-robot/et-gk.git
 cd et-gk-vtol
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -50,7 +50,7 @@ python -m pip install -e '.[examples]'
 For CUDA 12 on Linux:
 
 ```bash
-git clone https://github.com/admenon1/et-gk-vtol.git
+git clone https://github.com/tkkim-robot/et-gk.git
 cd et-gk-vtol
 uv sync --python 3.12 --locked --extra examples --extra gpu
 ```
